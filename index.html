@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Firmas de Correo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-section {
+            flex: 1;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        /* Estilos del área de la firma */
+        /* #signature-result { margin-top: 20px; padding: 15px; border: 1px dashed #bbb; background: #fff; } */
+        #signature-result {
+            background: #fff;
+        }
+
+        .btn-copy {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .btn-copy:hover {
+            background: #2980b9;
+        }
+        .sig-icon {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+            vertical-align: middle;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="form-section">
+            <h2>Datos de la Firma</h2>
+            <div class="input-group">
+                <label>Nombre Completo</label>
+                <input type="text" id="inNombre" placeholder="Ej: Juan Pérez" oninput="updateSig()">
+            </div>
+            <div class="input-group">
+                <label>Cargo</label>
+                <input type="text" id="inCargo" placeholder="Ej: Director Comercial" oninput="updateSig()">
+            </div>
+            <div class="input-group">
+                <label>Departamento</label>
+                <input type="text" id="inDepto" placeholder="Ej: Ventas" oninput="updateSig()">
+            </div>
+            <div class="input-group">
+                <label>URL Logo Empresa</label>
+                <select id="inLogo" onchange="updateSig()">
+                    <option value="">-- Selecciona una empresa --</option>
+                    <option value="./logos/arsinversiones.png">ARS INVERSIONES</option>
+                    <option value="./logos/atsu.png">ATSU</option>
+                    <option value="./logos/aurinet.png">AURINET
+                    </option>
+                    <option value="./logos/ayra.png">AYRA</option>
+                    <option value="./logos/ecotechne.png">ECOTECHNE</option>
+                    <option value="./logos/grupomasgestion.png">GRUPO MÁS GESTIÓN</option>
+                    <option value="./logos/layner.png">LAYNER</option>
+                    <option value="./logos/laynerst.png">LAYNER ST</option>
+                    <option value="./logos/laynermedical.png">LAYNER MEDICAL</option>
+                    <option value="./logos/laynerotec.png">LAYNER OTEC</option>
+                    <option value="./logos/proybra.png">PROYECTOS PROYBRA</option>
+                    <option value="./logos/transportesalmaya.png">TRANSPORTES ALMAYA</option>
+                    <option value="./logos/vitalservice.png">VITAL SERVICE</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Teléfono</label>
+                <input type="text" id="inTel" placeholder="+56 9 1234 5678" oninput="updateSig()">
+            </div>
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" id="inEmail" placeholder="juan.perez@empresa.com" oninput="updateSig()">
+            </div>
+            <div class="input-group">
+                <label>Sitio Web</label>
+                <input type="text" id="inWeb" placeholder="www.tuempresa.com" oninput="updateSig()">
+            </div>
+            <div class="input-group">
+                <label>Dirección</label>
+                <input type="text" id="inDir" placeholder="Av. Principal 123, Ciudad" oninput="updateSig()">
+            </div>
+        </div>
+
+        <div class="preview-section">
+            <h2>Vista Previa</h2>
+
+            <div class="input-group">
+                <label>Propuesta</label>
+                <select id="inTemplate" onchange="switchTemplate(); updateSig()">
+                    <option value="1">Propuesta 1 — Clásica</option>
+                    <option value="2">Propuesta 2 — Moderna</option>
+                    <option value="3">Propuesta 3 — Minimalista</option>
+                </select>
+            </div>
+
+            <div id="signature-result">
+
+                <!-- Propuesta 1 (original) -->
+                <table id="signature-table-1" class="signature-table" cellpadding="0" cellspacing="0"
+                    style="font-family: Arial, sans-serif; color: #333; line-height: 1.5; border-collapse: collapse;">
+                    <tr>
+                        <td style="vertical-align: top; padding-right: 20px; border-right: 2px solid #3498db;">
+                            <div style="margin-bottom: 10px;">
+                                <strong id="outNombre1" style="font-size: 18px; color: #2c3e50;">Juan Pérez</strong><br>
+                                <span id="outCargo1" style="font-size: 14px; color: #7f8c8d;">Cargo de ejemplo</span><br>
+                                <span id="outDepto1" style="font-size: 14px; color: #7f8c8d;">Departamento</span>
+                            </div>
+                            <img id="outLogo1" src="https://via.placeholder.com/120x50?text=Logo+Empresa" width="100"
+                                style="display: block; margin-top: 10px;">
+                        </td>
+                        <td style="vertical-align: top; padding-left: 20px;">
+                            <div style="font-size: 13px; font-family: Arial, sans-serif; line-height: 1.8;">
+
+                                <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:5px;">
+                                    <tr>
+                                        <td style="vertical-align:middle;padding-right:8px;">
+                                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="width:16px;height:16px;margin-right:8px;vertical-align:middle;display:inline-block;"><path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/></svg>
+                                        </td>
+                                        <td style="vertical-align:middle;">
+                                            <a id="outTel1" href="tel:+00000000000" style="color:#333;text-decoration:none;">+00 000 000 000</a>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:5px;">
+                                    <tr>
+                                        <td style="vertical-align:middle;padding-right:8px;">
+                                            <svg class="sig-icon" aria-hidden="true" focusable="false"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></svg>
+                                        </td>
+                                        <td style="vertical-align:middle;">
+                                            <a id="outEmail1" href="mailto:contacto@empresa.com" style="color:#333;text-decoration:none;">contacto@empresa.com</a>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <table role="presentation" cellpadding="0" cellspacing="0" style="margin-bottom:5px;">
+                                    <tr>
+                                        <td style="vertical-align:middle;padding-right:8px;">
+                                            <svg class="sig-icon" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M16 8a8 8 0 0 1-7.022 7.94l1.902-7.098a3 3 0 0 0 .05-1.492A3 3 0 0 0 10.237 6h5.511A8 8 0 0 1 16 8M0 8a8 8 0 0 0 7.927 8l1.426-5.321a3 3 0 0 1-.723.255 3 3 0 0 1-1.743-.147 3 3 0 0 1-1.043-.7L.633 4.876A8 8 0 0 0 0 8m5.004-.167L1.108 3.936A8.003 8.003 0 0 1 15.418 5H8.066a3 3 0 0 0-1.252.243 2.99 2.99 0 0 0-1.81 2.59M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg>
+                                        </td>
+                                        <td style="vertical-align:middle;">
+                                            <a id="outWeb1" href="https://www.empresa.com" target="_blank" rel="noopener" style="color:#333;text-decoration:none;">www.empresa.com</a>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <table role="presentation" cellpadding="0" cellspacing="0">
+                                    <tr>
+                                        <td style="vertical-align:middle;padding-right:8px;">
+                                            <svg class="sig-icon" aria-hidden="true" focusable="false"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+                                        </td>
+                                        <td style="vertical-align:middle;">
+                                            <span id="outDir1" style="color:#333;">Calle Falsa 123, Ciudad</span>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Propuesta 2 (nueva: logo a la derecha, look más compacto) -->
+                <table id="signature-table-2" class="signature-table" cellpadding="0" cellspacing="0"
+                    style="font-family: Arial, sans-serif; color: #333; line-height: 1.4; border-collapse: collapse; display:none;">
+                    <tr>
+                        <td style="vertical-align: middle; padding-right: 20px;">
+                            <strong id="outNombre2" style="font-size: 18px; color: #2c3e50;">Juan Pérez</strong><br>
+                            <span id="outCargo2" style="font-size: 14px; color: #7f8c8d;">Cargo de ejemplo</span><br>
+                            <span id="outDepto2" style="font-size: 13px; color: #7f8c8d;">Departamento</span>
+
+                            <div style="margin-top:10px; font-size:13px;">
+                                <div style="margin-bottom:6px;">
+                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="vertical-align:middle;"><path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/></svg>
+                                    <a id="outTel2" href="tel:+00000000000" style="color:#333;text-decoration:none; margin-left:6px;">+00 000 000 000</a>
+                                </div>
+                                <div style="margin-bottom:6px;">
+                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="vertical-align:middle;"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></svg>
+                                    <a id="outEmail2" href="mailto:contacto@empresa.com" style="color:#333;text-decoration:none; margin-left:6px;">contacto@empresa.com</a>
+                                </div>
+                                <div style="margin-bottom:6px;">
+                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="vertical-align:middle;"><path fill-rule="evenodd" d="M16 8a8 8 0 0 1-7.022 7.94l1.902-7.098a3 3 0 0 0 .05-1.492A3 3 0 0 0 10.237 6h5.511A8 8 0 0 1 16 8M0 8a8 8 0 0 0 7.927 8l1.426-5.321a3 3 0 0 1-.723.255 3 3 0 0 1-1.743-.147 3 3 0 0 1-1.043-.7L.633 4.876A8 8 0 0 0 0 8m5.004-.167L1.108 3.936A8.003 8.003 0 0 1 15.418 5H8.066a3 3 0 0 0-1.252.243 2.99 2.99 0 0 0-1.81 2.59M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg>
+                                    <a id="outWeb2" href="https://www.empresa.com" target="_blank" rel="noopener" style="color:#333;text-decoration:none; margin-left:6px;">www.empresa.com</a>
+                                </div>
+                                <div>
+                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="vertical-align:middle;"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+                                    <span id="outDir2" style="color:#333; margin-left:6px;">Calle Falsa 123, Ciudad</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="vertical-align: middle; text-align:right; padding-left: 20px;">
+                            <img id="outLogo2" src="https://via.placeholder.com/140x60?text=Logo" width="120" style="display:block; margin:0 auto;">
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Propuesta 3 (Minimalista: tabla para compatibilidad) -->
+                <table id="signature-table-3" class="signature-table" cellpadding="0" cellspacing="0"
+                    style="font-family: Arial, sans-serif; color: #333; line-height: 1.5; border-collapse: collapse; display:none;">
+                    <tr>
+                        <td>
+                            <table role="presentation" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="vertical-align: top; padding-right: 12px;">
+                                        <img id="outLogo3" src="https://via.placeholder.com/80x40?text=Logo" width="80" style="display:block;">
+                                    </td>
+                                    <td style="vertical-align: top; padding-left: 12px; font-size:13px; line-height:1.5; font-family: Arial, sans-serif;">
+                                        <strong id="outNombre3" style="font-size: 18px; color: #2c3e50;">Juan Pérez</strong><br>
+                                        <span id="outCargo3" style="font-size: 14px; color: #7f8c8d;">Cargo de ejemplo</span><br>
+                                        <span id="outDepto3" style="font-size: 14px; color: #7f8c8d;">Departamento</span>
+
+                                        <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:8px;">
+                                            <tr>
+                                                <td style="vertical-align:middle;padding-right:8px;">
+                                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="width:16px;height:16px;margin-right:8px;vertical-align:middle;display:inline-block;"><path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/></svg>
+                                                </td>
+                                                <td style="vertical-align:middle;">
+                                                    <a id="outTel3" href="tel:+00000000000" style="color:#333;text-decoration:none;">+00 000 000 000</a>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="vertical-align:middle;padding-right:8px;">
+                                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="width:16px;height:16px;margin-right:8px;vertical-align:middle;display:inline-block;"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z"/></svg>
+                                                </td>
+                                                <td style="vertical-align:middle;">
+                                                    <a id="outEmail3" href="mailto:contacto@empresa.com" style="color:#333;text-decoration:none;">contacto@empresa.com</a>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="vertical-align:middle;padding-right:8px;">
+                                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="width:16px;height:16px;margin-right:8px;vertical-align:middle;display:inline-block;"><path fill-rule="evenodd" d="M16 8a8 8 0 0 1-7.022 7.94l1.902-7.098a3 3 0 0 0 .05-1.492A3 3 0 0 0 10.237 6h5.511A8 8 0 0 1 16 8M0 8a8 8 0 0 0 7.927 8l1.426-5.321a3 3 0 0 1-.723.255 3 3 0 0 1-1.743-.147 3 3 0 0 1-1.043-.7L.633 4.876A8 8 0 0 0 0 8m5.004-.167L1.108 3.936A8.003 8.003 0 0 1 15.418 5H8.066a3 3 0 0 0-1.252.243 2.99 2.99 0 0 0-1.81 2.59M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/></svg>
+                                                </td>
+                                                <td style="vertical-align:middle;">
+                                                    <a id="outWeb3" href="https://www.empresa.com" target="_blank" rel="noopener" style="color:#333;text-decoration:none;">www.empresa.com</a>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="vertical-align:middle;padding-right:8px;">
+                                                    <svg class="sig-icon" aria-hidden="true" focusable="false" style="width:16px;height:16px;margin-right:8px;vertical-align:middle;display:inline-block;"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+                                                </td>
+                                                <td style="vertical-align:middle;">
+                                                    <span id="outDir3" style="color:#333;">Calle Falsa 123, Ciudad</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+
+
+            </div>
+            <button style="margin-top: 2.5em;" class="btn-copy" onclick="copySignature()">Copiar Firma</button>
+            <p style="font-size: 0.8em; color: #666; margin-top: 10px;">* Al presionar copiar, podrás pegarla
+                directamente en Gmail/Outlook.</p>
+        </div>
+    </div>
+
+    <script>
+        function updateSig() {
+            // Valores comunes
+            const name = document.getElementById('inNombre').value || '...';
+            const cargo = document.getElementById('inCargo').value || '...';
+            const depto = document.getElementById('inDepto').value || '...';
+            const dir = document.getElementById('inDir').value || '...';
+
+            ['1','2','3'].forEach(s => {
+                const n = document.getElementById('outNombre' + s);
+                if (n) n.innerText = name;
+                const c = document.getElementById('outCargo' + s);
+                if (c) c.innerText = cargo;
+                const d = document.getElementById('outDepto' + s);
+                if (d) d.innerText = depto;
+                const di = document.getElementById('outDir' + s);
+                if (di) di.innerText = dir;
+            });
+
+            // Teléfono: tel:
+            const telIn = document.getElementById('inTel').value.trim();
+            ['1','2','3'].forEach(s => {
+                const telOut = document.getElementById('outTel' + s);
+                if (!telOut) return;
+                if (telIn) {
+                    const telHref = 'tel:' + telIn.replace(/[^+0-9]/g, '');
+                    telOut.href = telHref;
+                    telOut.innerText = telIn;
+                } else {
+                    telOut.removeAttribute('href');
+                    telOut.innerText = '...';
+                }
+            });
+
+            // Email
+            const emailIn = document.getElementById('inEmail').value.trim();
+            ['1','2','3'].forEach(s => {
+                const emailOut = document.getElementById('outEmail' + s);
+                if (!emailOut) return;
+                if (emailIn) {
+                    emailOut.href = 'mailto:' + emailIn;
+                    emailOut.innerText = emailIn;
+                } else {
+                    emailOut.removeAttribute('href');
+                    emailOut.innerText = '...';
+                }
+            });
+
+            // Web
+            const webIn = document.getElementById('inWeb').value.trim();
+            ['1','2','3'].forEach(s => {
+                const webOut = document.getElementById('outWeb' + s);
+                if (!webOut) return;
+                if (webIn) {
+                    let href = webIn;
+                    if (!/^https?:\/\//i.test(href)) href = 'https://' + href;
+                    webOut.href = href;
+                    webOut.innerText = webIn;
+                } else {
+                    webOut.removeAttribute('href');
+                    webOut.innerText = '...';
+                }
+            });
+
+            // Logo
+            const logoEl = document.getElementById('inLogo');
+            const logoUrl = logoEl ? logoEl.value : '';
+            ['1','2','3'].forEach(s => {
+                const l = document.getElementById('outLogo' + s);
+                if (!l) return;
+                if (logoUrl) l.src = logoUrl;
+                else l.src = 'https://via.placeholder.com/120x50?text=Logo';
+            });
+        }
+
+        function copySignature() {
+            const selTemplate = document.getElementById('inTemplate') ? document.getElementById('inTemplate').value : '1';
+            const tableId = selTemplate === '2' ? 'signature-table-2' : (selTemplate === '3' ? 'signature-table-3' : 'signature-table-1');
+            const table = document.getElementById(tableId);
+            if (!table) return alert('Nada que copiar');
+
+            // Clonar y aplicar estilos inline para máxima compatibilidad al pegar en Gmail/Outlook
+            const clone = table.cloneNode(true);
+
+            // Asegurar estilos inline en los iconos SVG
+            clone.querySelectorAll('.sig-icon').forEach(svg => {
+                svg.setAttribute('style', 'width:16px;height:16px;margin-right:8px;vertical-align:middle;display:inline-block;');
+            });
+
+            // Enlaces: aplicar estilos inline a todos los <a>
+            clone.querySelectorAll('a').forEach(a => {
+                a.setAttribute('style', 'color:#333;text-decoration:none;');
+            });
+
+            // Texto de dirección u otros: aplicar color neutro a spans y divs de texto
+            clone.querySelectorAll('span, div').forEach(el => {
+                if (!el.style || !el.style.color) el.style.color = '#333';
+            });
+
+            // Imagen (logo): ajustar tamaño según plantilla
+            const imgWidth = selTemplate === '2' ? '120px' : (selTemplate === '3' ? '80px' : '170px');
+            clone.querySelectorAll('img').forEach(img => {
+                img.setAttribute('style', 'display:block;margin-top:10px;width:' + imgWidth + ';');
+            });
+
+            const temp = document.createElement('div');
+            temp.style.position = 'absolute';
+            temp.style.left = '-9999px';
+            temp.appendChild(clone);
+            document.body.appendChild(temp);
+
+            const range = document.createRange();
+            range.selectNode(clone);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            document.execCommand('copy');
+            sel.removeAllRanges();
+            document.body.removeChild(temp);
+
+            alert('¡Firma copiada al portapapeles! Ahora pégala en tu configuración de correo.');
+        }
+
+        // Cambiar la vista entre plantillas
+        function switchTemplate() {
+            const val = document.getElementById('inTemplate').value;
+            document.getElementById('signature-table-1').style.display = val === '1' ? '' : 'none';
+            document.getElementById('signature-table-2').style.display = val === '2' ? '' : 'none';
+            document.getElementById('signature-table-3').style.display = val === '3' ? '' : 'none';
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            if (document.getElementById('inTemplate')) {
+                document.getElementById('inTemplate').value = '1';
+                switchTemplate();
+            }
+            updateSig();
+        });
+    </script>
+
+</body>
+
+</html>
